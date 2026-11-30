@@ -3,7 +3,7 @@
 status 규칙 (임계값 T·M은 val로만 정한다)
 - ok:        score >= T 이고 (1위 - 2위) >= M
 - uncertain: score >= T 이지만 1·2위가 비슷함
-- reject:    score < T
+- reject:    score < T, 또는 사진이 너무 어둡거나 흐림 (quality_issue, 인식 전에 검사)
 
 단계는 환경변수 STAGE(기본 2, 시연 모델)로 고른다: models/index_stage{N}.faiss
 질의 사진은 원본 + 중앙 크롭(CROP_SCALES)으로 검색해 합친다 (rank_multicrop).
@@ -54,10 +54,23 @@ _LOCK = threading.Lock()  # 추론은 한 번에 하나만 (자동 인식 루프
 class BadImage(ValueError):
     """업로드한 파일이 비었거나 너무 크거나 이미지로 열 수 없을 때 (HTTP 400)."""
 
+# 사진 품질 검사 (인식 전). 너무 어둡거나 흐린 사진은 임베딩 유사도가 높게 나와도 틀리는 일이 많아서
+# (합성 저조도 ×0.1에서 확신 오답 36%, eval/results_quality.md) 인식하지 않고 바로 재촬영을 안내한다.
+# 기준값은 eval/pick_quality.py가 gallery + val + none_val 원본 사진으로만 정했다 (test 미사용).
+#   밝기: 회색조 상위 1% 밝기(p99). 사유의 방처럼 배경이 어두워도 조명 받은 불상은 밝으므로 평균 대신 p99를 쓴다.
+#   선명도: 밝은 영역(상위 20%) 안의 라플라시안 분산. 민무늬·어두운 배경에 덜 흔들린다.
+QUALITY_GATE = os.getenv("QUALITY_GATE", "1") != "0"  # 0이면 끈다 (평가·비교용)
+QUALITY_T_BRIGHT = 80.1
+QUALITY_T_SHARP = 8.5
+QUALITY_SIDE = 512  # 해상도와 무관하게 재도록 긴 변을 이 크기로 줄여서 잰다
+
 MESSAGES = {
     # 화면을 못 봐도 따라 할 수 있게, 몸의 동작으로 안내한다
     "uncertain": "반가사유상 종류로 보여요. 한 걸음 앞으로 다가가 주세요. 폰을 두 손으로 가슴 높이에 잡고 다시 찍어 주세요",
     "reject": "유물을 찾지 못했어요. 유물 쪽으로 몸을 돌리고, 폰을 가슴 높이에 들고 다시 찍어 주세요",
+    # 품질 검사에서 걸렸을 때 (status는 reject 그대로라 API 형식은 바뀌지 않는다)
+    "dark": "사진이 너무 어둡게 찍혔어요. 손가락이 폰 뒷면 카메라를 가리지 않게 폰 옆을 잡고, 유물 쪽으로 다시 찍어 주세요",
+    "blur": "사진이 흔들렸어요. 폰을 두 손으로 가슴 높이에 잡고, 잠깐 멈춘 채 다시 찍어 주세요",
 }
 
 
@@ -93,6 +106,29 @@ def load_upload(data: bytes) -> Image.Image:
     if max(im.size) > MAX_SIDE:
         im.thumbnail((MAX_SIDE, MAX_SIDE), Image.LANCZOS)
     return im
+
+
+def quality(im: Image.Image) -> tuple[float, float]:
+    """(밝기 p99, 밝은 영역 선명도). 긴 변 QUALITY_SIDE로 줄인 회색조 기준."""
+    im = im.copy()
+    im.thumbnail((QUALITY_SIDE, QUALITY_SIDE))
+    g = np.asarray(im.convert("L"), dtype=np.float32)
+    bright = float(np.percentile(g, 99))
+    p = np.pad(g, 1, mode="reflect")  # 4방향 라플라시안 (cv2.Laplacian ksize=1과 같은 값)
+    lap = p[:-2, 1:-1] + p[2:, 1:-1] + p[1:-1, :-2] + p[1:-1, 2:] - 4 * g
+    mask = g >= np.percentile(g, 80)
+    sharp = float(lap[mask].var()) if mask.sum() > 50 else 0.0
+    return bright, sharp
+
+
+def quality_issue(im: Image.Image) -> str | None:
+    """품질 문제가 있으면 "dark" 또는 "blur", 없으면 None. 어두운 사진은 선명도도 낮게 나오므로 밝기를 먼저 본다."""
+    bright, sharp = quality(im)
+    if bright < QUALITY_T_BRIGHT:
+        return "dark"
+    if sharp < QUALITY_T_SHARP:
+        return "blur"
+    return None
 
 
 @torch.no_grad()
@@ -206,6 +242,12 @@ def rank_multicrop(index, ids: list[str], im: Image.Image, ckpt: str | None) -> 
 def recognize(image_bytes: bytes) -> dict:
     t0 = time.perf_counter()
     im = load_upload(image_bytes)
+    issue = quality_issue(im) if QUALITY_GATE else None
+    if issue:
+        bright, sharp = quality(im)
+        print(f"[recognize] reject 품질={issue} 밝기p99={bright:.1f} 선명도={sharp:.1f} "
+              f"크기={im.size[0]}x{im.size[1]}", flush=True)
+        return {"status": "reject", "score": 0.0, "message": MESSAGES[issue]}
     index, ids, T, M = _stage()
     with _LOCK:
         t1 = time.perf_counter()

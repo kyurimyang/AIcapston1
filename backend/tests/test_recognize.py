@@ -19,9 +19,16 @@ client = TestClient(app)
 
 
 def _jpeg(size=(64, 48)) -> bytes:
+    """밝고 무늬가 있는 사진 (품질 검사를 통과한다)."""
     buf = io.BytesIO()
-    Image.new("RGB", size, (120, 80, 40)).save(buf, "JPEG")
+    _textured(size).save(buf, "JPEG", quality=95)
     return buf.getvalue()
+
+
+def _textured(size=(64, 48), level=1.0) -> Image.Image:
+    import numpy as np
+    a = np.random.default_rng(0).integers(0, 256, (size[1], size[0], 3)).astype("float32") * level
+    return Image.fromarray(a.clip(0, 255).astype("uint8"))
 
 
 # --- judge ---------------------------------------------------------------
@@ -162,3 +169,48 @@ def test_unknown_agg_raises():
     V, G, ids = _toy()
     with pytest.raises(ValueError):
         recognize.rank_embeddings(V, G, ids, "nope")
+
+
+# --- 사진 품질 검사 ---------------------------------------------------------
+
+def test_quality_passes_bright_textured():
+    assert recognize.quality_issue(_textured((256, 192))) is None
+
+
+def test_quality_flags_dark():
+    assert recognize.quality_issue(_textured((256, 192), level=0.1)) == "dark"
+
+
+def test_quality_flags_flat_as_blur():
+    assert recognize.quality_issue(Image.new("RGB", (256, 192), (200, 200, 200))) == "blur"
+
+
+def test_quality_flags_blurred():
+    from PIL import ImageFilter
+    assert recognize.quality_issue(_textured((256, 192)).filter(ImageFilter.GaussianBlur(8))) == "blur"
+
+
+def test_quality_reject_skips_model(monkeypatch):
+    """품질 검사에 걸리면 모델을 부르지 않고 reject + 품질 안내 문구 (API 형식은 그대로)."""
+    def boom(*a, **k):
+        raise AssertionError("품질 검사에 걸린 사진은 인식하지 않아야 한다")
+    monkeypatch.setattr(recognize, "_stage", boom)
+    monkeypatch.setattr(recognize, "rank_multicrop", boom)
+    buf = io.BytesIO()
+    _textured((128, 96), level=0.1).save(buf, "JPEG")
+    r = client.post("/recognize", files={"image": ("a.jpg", buf.getvalue(), "image/jpeg")})
+    body = r.json()
+    assert r.status_code == 200
+    assert body["status"] == "reject" and body["message"] == recognize.MESSAGES["dark"]
+
+
+def test_quality_gate_can_be_turned_off(monkeypatch):
+    monkeypatch.setattr(recognize, "QUALITY_GATE", False)
+    monkeypatch.setattr(recognize, "_stage", lambda: (None, [], 0.4, 0.05))
+    monkeypatch.setattr(recognize, "_ckpt", lambda: None)
+    monkeypatch.setattr(recognize, "rank_multicrop", lambda *a, **k: [("A01", 0.9), ("B01", 0.5)])
+    monkeypatch.setattr(recognize, "_name", lambda i: "금동 반가사유상")
+    buf = io.BytesIO()
+    _textured((128, 96), level=0.1).save(buf, "JPEG")
+    r = client.post("/recognize", files={"image": ("a.jpg", buf.getvalue(), "image/jpeg")})
+    assert r.json()["status"] == "ok"
