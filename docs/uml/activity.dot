@@ -1,0 +1,33 @@
+digraph A {
+  graph [rankdir=TB, newrank=true, fontname="Noto Sans CJK KR", nodesep=0.35, ranksep=0.32, bgcolor="white", pad=0.3, dpi=200];
+  node  [fontname="Noto Sans CJK KR", fontsize=13, shape=box, style="rounded,filled", fillcolor="#FFF8E6", color="#333333", margin="0.18,0.08"];
+  edge  [fontname="Noto Sans CJK KR", fontsize=11, color="#444444", arrowsize=0.7];
+  start [shape=circle, label="", width=0.25, fillcolor="#14181f", style=filled];
+  stop  [shape=doublecircle, label="", width=0.2, fillcolor="#14181f", style=filled];
+  d0 [shape=diamond, label="저장된\n프로필?", fillcolor="#E8F1F0", style=filled];
+  on [label="시각 경험 · 해설 길이 선택"];
+  cap [label="유물 쪽으로 폰을 든다\n자동 인식(1~2초 간격) 또는 화면 탭 촬영"];
+  send [label="긴 변 768px JPEG → POST /recognize"];
+  q [shape=diamond, label="어둡거나\n흐린가?", fillcolor="#E8F1F0", style=filled];
+  emb [label="CLIP 임베딩\n(원본 + 중앙 60% · 40% 크롭)"];
+  fa [label="FAISS 검색 → 유물별 최고 점수"];
+  t [shape=diamond, label="1위 ≥ T ?", fillcolor="#E8F1F0", style=filled];
+  m [shape=diamond, label="1·2위 차이\n≥ M ?", fillcolor="#E8F1F0", style=filled];
+  retry [label="진동(길게) + 음성 재촬영 안내\n\"한 걸음 앞으로 다가가 주세요\"", fillcolor="#fdecea"];
+  ok [label="ok · 진동(짧게 2번)"];
+  nar [label="GET /narration\n검수 완료 해설 (유물 × 프로필 × 길이)"];
+  tts [label="TTS 재생 (속도 0.8 / 1.0 / 1.3)"];
+  d1 [shape=diamond, label="추가\n질문?", fillcolor="#E8F1F0", style=filled];
+  ask [label="음성(STT) 또는 글로 질문 → POST /ask"];
+  rag [label="유물 설명 문단을 근거로 LLM 답변"];
+  g [shape=diamond, label="근거 문단\n있음?", fillcolor="#E8F1F0", style=filled];
+  ans [label="답변 + 근거 음성 재생\n이해됐어요 / 어려워요"];
+  ref [label="\"자료에 없는 내용이에요\""];
+  start -> d0; d0 -> on [label=" 없음"]; d0 -> cap [label=" 있음"]; on -> cap;
+  cap -> send -> q; q -> retry [label=" 예 (reject)"]; q -> emb [label=" 아니오"];
+  emb -> fa -> t; t -> retry [label=" 아니오 (reject)"]; t -> m [label=" 예"];
+  m -> retry [label=" 아니오 (uncertain)"]; m -> ok [label=" 예"];
+  retry -> cap [constraint=false, style=dashed];
+  ok -> nar [constraint=false]; nar -> tts -> d1; {rank=same; d0; nar} d1 -> stop [label=" 아니오"]; d1 -> ask [label=" 예"];
+  ask -> rag -> g; g -> ans [label=" 예"]; g -> ref [label=" 아니오"]; ans -> d1 [constraint=false, style=dashed]; ref -> d1 [constraint=false, style=dashed];
+}
