@@ -27,6 +27,8 @@ META_PATH = ROOT / "backend" / "scripts" / "artifact_meta.json"
 load_dotenv(ROOT / ".env")  # LLM 설정은 호출 시점에 읽으므로 main.py 로드 순서와 무관
 
 REFUSAL = "자료에 없는 내용이에요"
+# 근거가 없어 거절할 때 막다른 길이 되지 않게, 자료에 실제로 있는 항목을 알려 준다 (기본 정보 + 설명 문단).
+REFUSAL_HINT = "재질, 크기, 시대, 자세는 알려 드릴 수 있어요"
 SOURCE_LABEL = "국가유산포털 설명"
 
 PROFILE_STYLE = {
@@ -141,7 +143,10 @@ def answer(artifact_id: str, profile: str, question: str) -> dict:
     if not paras or not question.strip():
         return refusal
     try:
-        return parse_reply(call_llm(*build_prompt(paras, profile, question)), len(paras))
+        reply = parse_reply(call_llm(*build_prompt(paras, profile, question)), len(paras))
+        if not reply["grounded"]:  # LLM이 근거 없음으로 판단한 경우에만 안내를 붙인다 (grounded=false 그대로)
+            reply["answer"] = f"{REFUSAL}. {REFUSAL_HINT}."
+        return reply
     except Exception as e:  # 키 없음·타임아웃·JSON 깨짐 모두 거절로 (시연 중 서버가 죽지 않게)
         print(f"[ask 실패] {type(e).__name__}: {e}")
         return refusal

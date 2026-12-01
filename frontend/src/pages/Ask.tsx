@@ -144,7 +144,7 @@ export default function Ask({ go }: { go: (path: string) => void }) {
       <div className="talk-dock">
         {voice && (
           <button className={`mic ${phase}`} aria-label={phase === "idle" ? "질문 말하기" : label} onClick={talk} disabled={phase !== "idle"}>
-            <Icon name="mic" size={44} />
+            <Icon name="mic" size={56} />
           </button>
         )}
         {voice && <p className="mic-label" aria-hidden="true">{label}</p>}

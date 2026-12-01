@@ -13,6 +13,7 @@
   --font-title: 24px;
   --line-height: 1.55;
   --touch-min: 56px;
+  --touch-lg: 64px;            /* 질문 화면처럼 자주 누르는 버튼 (CLAUDE.md 8-2: 최소 64px) */
   --space: 16px;
   --radius: 14px;
 }
@@ -220,29 +221,34 @@ main.narration { gap: 12px; }
 main.ask { height: 100dvh; min-height: 0; gap: 10px; }
 .thread { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; padding-bottom: 8px; }
 .turn { display: flex; flex-direction: column; gap: 8px; }
-.bubble { max-width: 88%; padding: 12px 14px; border-radius: 18px; font-size: 19px; line-height: 1.55; }
+.bubble { max-width: 92%; padding: 14px 16px; border-radius: 18px; font-size: 22px; line-height: 1.55; }
 .bubble.me { align-self: flex-end; background: var(--color-accent); color: var(--color-accent-text); border-bottom-right-radius: 4px; font-weight: 700; }
 .bubble.bot { align-self: flex-start; background: var(--color-surface); border-bottom-left-radius: 4px; }
 .bubble.typing { color: var(--color-muted); }
 .source {
   display: inline-block; margin-top: 8px; padding: 1px 10px; border-radius: 999px;
-  font-size: 14px; background: var(--color-bg); border: 1px solid var(--color-line);
+  font-size: 16px; background: var(--color-bg); border: 1px solid var(--color-line);
 }
-.turn .row button { min-height: 48px; font-size: 18px; }
+.turn .row button { min-height: var(--touch-lg); font-size: 20px; }
 
 .faq { display: flex; flex-direction: column; gap: 8px; }
-.faq h2 { font-size: 17px; color: var(--color-muted); }
-.faq-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.faq h2 { font-size: 20px; color: var(--color-muted); }
+.faq-chips { display: flex; flex-direction: column; gap: 10px; }
 button.chip {
-  width: auto; min-height: 48px; padding: 0 16px; font-size: 17px;
-  background: var(--color-bg); color: var(--color-accent); border: 2px solid var(--color-accent); border-radius: 999px;
+  width: 100%; min-height: var(--touch-lg); padding: 8px 16px; font-size: 22px;
+  background: var(--color-bg); color: var(--color-accent); border: 2px solid var(--color-accent); border-radius: var(--radius);
 }
 
 .talk-dock { flex: none; display: flex; flex-direction: column; align-items: center; gap: 4px; padding-top: 6px; border-top: 1px solid var(--color-surface); }
 button.mic {
-  width: 104px; height: 104px; border-radius: 50%;
+  width: 128px; height: 128px; border-radius: 50%;
   display: grid; place-items: center; padding: 0;
   box-shadow: 0 0 0 8px var(--color-accent-soft);
 }
 button.mic.listening { box-shadow: 0 0 0 14px var(--color-accent-soft); opacity: 1; }
-.mic-label { font-size: 18px; font-weight: 700; }
+.mic-label { font-size: 22px; font-weight: 700; }
+main.ask .talk-dock button.link { min-height: var(--touch-lg); font-size: 22px; padding: 0 12px; }
+main.ask .talk-dock form { gap: 10px; }
+main.ask .talk-dock input { min-height: var(--touch-lg); font-size: 22px; min-width: 0; }
+main.ask .talk-dock form button { min-height: var(--touch-lg); min-width: 104px; font-size: 22px; white-space: nowrap; padding: 0 16px; }
+main.ask .hint { font-size: 20px; }
