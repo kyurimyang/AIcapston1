@@ -1,6 +1,7 @@
 """test 사진별 인식 결과(② + 다중 크롭)를 CSV로 낸다. 결과만 보고하고 튜닝에는 쓰지 않는다.
 
 실행 (레포 루트에서): python eval/per_photo.py [단계=2] [출력=eval/per_photo_stage2.csv]
+집계 방식은 앱과 같이 환경변수 AGG(.env)를 따르고, 임계값도 앱과 같은 파일(_crop 또는 _crop_{AGG})을 쓴다.
 범용 AI 비교(이슈 #16)의 15장은 이 CSV에서 파일명으로 골라 쓴다.
 """
 import csv
@@ -12,13 +13,15 @@ from pathlib import Path
 import faiss
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "backend"))
-from app.recognize import MODELS, ROOT, judge, load_image, rank_multicrop  # noqa: E402
+from app.recognize import AGG, MODELS, ROOT, judge, load_image, rank_multicrop  # noqa: E402
 
 
 def main(stage: int, out: Path) -> None:
     index = faiss.read_index(str(MODELS / f"index_stage{stage}.faiss"))
     ids = json.loads((MODELS / f"index_stage{stage}_ids.json").read_text(encoding="utf-8"))
-    th = json.loads((MODELS / f"thresholds_stage{stage}_crop.json").read_text())
+    # recognize._stage()와 같은 규칙: max가 아니면 그 방식으로 val에서 정한 임계값 파일을 쓴다
+    th = json.loads((MODELS / f"thresholds_stage{stage}_crop{'' if AGG == 'max' else '_' + AGG}.json").read_text())
+    print(f"AGG={AGG} T={th['T']} M={th['M']}", flush=True)
     ckpt = MODELS / f"ckpt_stage{stage}.pt"
     ckpt = str(ckpt) if ckpt.exists() else None
 
