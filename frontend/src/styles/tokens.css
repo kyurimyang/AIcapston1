@@ -252,3 +252,6 @@ main.ask .talk-dock form { gap: 10px; }
 main.ask .talk-dock input { min-height: var(--touch-lg); font-size: 22px; min-width: 0; }
 main.ask .talk-dock form button { min-height: var(--touch-lg); min-width: 104px; font-size: 22px; white-space: nowrap; padding: 0 16px; }
 main.ask .hint { font-size: 20px; }
+
+/* 해설 화면: 다른 반가사유상으로 바꾸기 (A01↔B01). 보조 버튼이지만 잘 보이게 폭 전체 */
+.narration .swap { font-size: 18px; }
