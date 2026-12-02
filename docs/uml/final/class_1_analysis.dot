@@ -1,0 +1,80 @@
+digraph class_1_analysis {
+  graph [fontname="Noto Sans CJK KR", fontsize=18, label="클래스 다이어그램의 활용 — 분석단계 (유담 최종 기획)", labelloc=t, pad=0.3, dpi=170, rankdir=TB, nodesep=0.35, ranksep=1.3, newrank=true, splines=true];
+  node [shape=plain, fontname="Noto Sans CJK KR", fontsize=11];
+  edge [fontname="Noto Sans CJK KR", fontsize=10, color="#444444", arrowsize=0.8];
+  subgraph cluster_0 { label="화면  «boundary»"; style="rounded,dashed"; color="#888888"; fontsize=14; 
+    온보딩화면 [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5" BGCOLOR="white"><TR><TD BGCOLOR="#E8F1F0"><FONT POINT-SIZE="10">&laquo;boundary&raquo;</FONT><BR/><B>온보딩화면</B></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT"> </TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">+시각경험선택()<BR ALIGN="LEFT"/>+해설길이선택()<BR ALIGN="LEFT"/>+프로필저장요청()<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
+    촬영화면 [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5" BGCOLOR="white"><TR><TD BGCOLOR="#E8F1F0"><FONT POINT-SIZE="10">&laquo;boundary&raquo;</FONT><BR/><B>촬영화면</B></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT"> </TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">+촬영시작()<BR ALIGN="LEFT"/>+안내출력(안내문장)<BR ALIGN="LEFT"/>+재촬영안내출력(안내문)<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
+    해설화면 [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5" BGCOLOR="white"><TR><TD BGCOLOR="#E8F1F0"><FONT POINT-SIZE="10">&laquo;boundary&raquo;</FONT><BR/><B>해설화면</B></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT"> </TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">+해설재생()<BR ALIGN="LEFT"/>+속도조절(속도)<BR ALIGN="LEFT"/>+부분확대표시(부위)<BR ALIGN="LEFT"/>+피드백전송(피드백유형)<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
+    질문화면 [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5" BGCOLOR="white"><TR><TD BGCOLOR="#E8F1F0"><FONT POINT-SIZE="10">&laquo;boundary&raquo;</FONT><BR/><B>질문화면</B></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT"> </TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">+음성질문()<BR ALIGN="LEFT"/>+답변출력(답변, 근거)<BR ALIGN="LEFT"/>+이해여부전송(이해됨/어려움)<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
+    관람일지화면 [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5" BGCOLOR="white"><TR><TD BGCOLOR="#E8F1F0"><FONT POINT-SIZE="10">&laquo;boundary&raquo;</FONT><BR/><B>관람일지화면</B></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT"> </TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">+관람목록표시()<BR ALIGN="LEFT"/>+일지재생(관람ID)<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
+    해설검수화면 [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5" BGCOLOR="white"><TR><TD BGCOLOR="#E8F1F0"><FONT POINT-SIZE="10">&laquo;boundary&raquo;</FONT><BR/><B>해설검수화면</B></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">(학예사용)<BR ALIGN="LEFT"/></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">+검수대기목록표시()<BR ALIGN="LEFT"/>+승인(해설ID)<BR ALIGN="LEFT"/>+수정(해설ID, 문장)<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
+  }
+  subgraph cluster_1 { label="제어  «control»"; style="rounded,dashed"; color="#888888"; fontsize=14; 
+    프로필관리 [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5" BGCOLOR="white"><TR><TD BGCOLOR="#FFF8E6"><FONT POINT-SIZE="10">&laquo;control&raquo;</FONT><BR/><B>프로필관리</B></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT"> </TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">+프로필조회(사용자ID) : 사용자프로필<BR ALIGN="LEFT"/>+프로필저장(사용자ID, 시각경험, 해설길이)<BR ALIGN="LEFT"/>+피드백반영(사용자ID, 피드백) : void<BR ALIGN="LEFT"/>+묘사조건생성(프로필) : 묘사조건<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
+    촬영가이드관리 [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5" BGCOLOR="white"><TR><TD BGCOLOR="#FFF8E6"><FONT POINT-SIZE="10">&laquo;control&raquo;</FONT><BR/><B>촬영가이드관리</B></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT"> </TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">+촬영안내요청(프레임) : 안내문장<BR ALIGN="LEFT"/>+안정판정(프레임목록) : boolean<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
+    유물인식관리 [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5" BGCOLOR="white"><TR><TD BGCOLOR="#FFF8E6"><FONT POINT-SIZE="10">&laquo;control&raquo;</FONT><BR/><B>유물인식관리</B></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT"> </TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">+유물인식요청(이미지) : 인식결과<BR ALIGN="LEFT"/>+이미지품질확인(이미지) : boolean<BR ALIGN="LEFT"/>+인식판정(후보유물목록) : 인식결과<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
+    해설관리 [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5" BGCOLOR="white"><TR><TD BGCOLOR="#FFF8E6"><FONT POINT-SIZE="10">&laquo;control&raquo;</FONT><BR/><B>해설관리</B></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT"> </TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">+해설요청(유물ID, 사용자ID) : 해설<BR ALIGN="LEFT"/>+해설생성(유물ID, 묘사조건) : 해설<BR ALIGN="LEFT"/>+기본해설대체(유물ID) : 해설<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
+    질의응답관리 [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5" BGCOLOR="white"><TR><TD BGCOLOR="#FFF8E6"><FONT POINT-SIZE="10">&laquo;control&raquo;</FONT><BR/><B>질의응답관리</B></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT"> </TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">+질문처리(유물ID, 사용자ID, 질문) : 답변<BR ALIGN="LEFT"/>+근거검증(답변, 근거) : boolean<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
+    관람기록관리 [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5" BGCOLOR="white"><TR><TD BGCOLOR="#FFF8E6"><FONT POINT-SIZE="10">&laquo;control&raquo;</FONT><BR/><B>관람기록관리</B></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT"> </TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">+관람기록(사용자ID, 유물ID)<BR ALIGN="LEFT"/>+질의응답기록(관람ID, 질의응답)<BR ALIGN="LEFT"/>+일지생성(관람ID) : 일지<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
+    해설검수관리 [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5" BGCOLOR="white"><TR><TD BGCOLOR="#FFF8E6"><FONT POINT-SIZE="10">&laquo;control&raquo;</FONT><BR/><B>해설검수관리</B></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT"> </TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">+검수대기목록조회(박물관ID) : 해설목록<BR ALIGN="LEFT"/>+해설승인(해설ID)<BR ALIGN="LEFT"/>+해설수정(해설ID, 문장)<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
+    유물등록관리 [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5" BGCOLOR="white"><TR><TD BGCOLOR="#FFF8E6"><FONT POINT-SIZE="10">&laquo;control&raquo;</FONT><BR/><B>유물등록관리</B></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT"> </TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">+유물등록(유물정보, 이미지목록) : 유물ID<BR ALIGN="LEFT"/>+전시실매핑(유물ID, 전시실ID)<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
+  }
+  subgraph cluster_2 { label="엔티티  «entity»"; style="rounded,dashed"; color="#888888"; fontsize=14; 
+    사용자프로필정보 [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5" BGCOLOR="white"><TR><TD BGCOLOR="#FFFFFF"><FONT POINT-SIZE="10">&laquo;entity&raquo;</FONT><BR/><B>사용자프로필정보</B></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">-사용자ID<BR ALIGN="LEFT"/>-시각경험 (선천 전맹 / 후천 전맹 / 저시력)<BR ALIGN="LEFT"/>-해설길이 (짧게 / 자세히)<BR ALIGN="LEFT"/>-재생속도<BR ALIGN="LEFT"/>-누적선호 (예: 색 대신 크기)<BR ALIGN="LEFT"/></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">+조회(사용자ID)<BR ALIGN="LEFT"/>+갱신(프로필)<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
+    피드백정보 [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5" BGCOLOR="white"><TR><TD BGCOLOR="#FFFFFF"><FONT POINT-SIZE="10">&laquo;entity&raquo;</FONT><BR/><B>피드백정보</B></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">-사용자ID<BR ALIGN="LEFT"/>-유물ID<BR ALIGN="LEFT"/>-피드백유형 (더 짧게 / 어려워요 …)<BR ALIGN="LEFT"/>-일시<BR ALIGN="LEFT"/></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">+저장(피드백)<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
+    유물정보 [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5" BGCOLOR="white"><TR><TD BGCOLOR="#FFFFFF"><FONT POINT-SIZE="10">&laquo;entity&raquo;</FONT><BR/><B>유물정보</B></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">-유물ID<BR ALIGN="LEFT"/>-명칭<BR ALIGN="LEFT"/>-시대<BR ALIGN="LEFT"/>-재질<BR ALIGN="LEFT"/>-크기<BR ALIGN="LEFT"/>-설명<BR ALIGN="LEFT"/>-종류 (예: 반가사유상)<BR ALIGN="LEFT"/>-라이선스<BR ALIGN="LEFT"/></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">+유사유물검색(이미지) : 후보유물목록<BR ALIGN="LEFT"/>+근거문단조회(유물ID) : 근거문단<BR ALIGN="LEFT"/>+등록(유물정보)<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
+    유물이미지정보 [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5" BGCOLOR="white"><TR><TD BGCOLOR="#FFFFFF"><FONT POINT-SIZE="10">&laquo;entity&raquo;</FONT><BR/><B>유물이미지정보</B></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">-유물ID<BR ALIGN="LEFT"/>-경로<BR ALIGN="LEFT"/>-출처<BR ALIGN="LEFT"/>-용도 (기준 / 학습 / 검증)<BR ALIGN="LEFT"/></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">+등록(이미지)<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
+    전시실정보 [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5" BGCOLOR="white"><TR><TD BGCOLOR="#FFFFFF"><FONT POINT-SIZE="10">&laquo;entity&raquo;</FONT><BR/><B>전시실정보</B></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">-전시실ID<BR ALIGN="LEFT"/>-박물관명<BR ALIGN="LEFT"/>-전시실명 (예: 사유의 방)<BR ALIGN="LEFT"/></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">+유물목록조회(전시실ID)<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
+    해설정보 [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5" BGCOLOR="white"><TR><TD BGCOLOR="#FFFFFF"><FONT POINT-SIZE="10">&laquo;entity&raquo;</FONT><BR/><B>해설정보</B></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">-해설ID<BR ALIGN="LEFT"/>-유물ID<BR ALIGN="LEFT"/>-시각경험<BR ALIGN="LEFT"/>-해설길이<BR ALIGN="LEFT"/>-문장<BR ALIGN="LEFT"/>-생성방식 (사전 / 실시간)<BR ALIGN="LEFT"/>-검수상태 (검수전 / 검수완료)<BR ALIGN="LEFT"/>-근거<BR ALIGN="LEFT"/></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">+검수해설조회(유물ID, 시각경험, 해설길이) : 해설<BR ALIGN="LEFT"/>+해설저장(해설, 검수상태)<BR ALIGN="LEFT"/>+검수대기목록조회(박물관ID)<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
+    관람기록정보 [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5" BGCOLOR="white"><TR><TD BGCOLOR="#FFFFFF"><FONT POINT-SIZE="10">&laquo;entity&raquo;</FONT><BR/><B>관람기록정보</B></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">-관람ID<BR ALIGN="LEFT"/>-사용자ID<BR ALIGN="LEFT"/>-일시<BR ALIGN="LEFT"/>-본유물목록<BR ALIGN="LEFT"/></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">+기록추가(유물ID)<BR ALIGN="LEFT"/>+조회(관람ID)<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
+    질의응답정보 [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5" BGCOLOR="white"><TR><TD BGCOLOR="#FFFFFF"><FONT POINT-SIZE="10">&laquo;entity&raquo;</FONT><BR/><B>질의응답정보</B></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">-관람ID<BR ALIGN="LEFT"/>-유물ID<BR ALIGN="LEFT"/>-질문<BR ALIGN="LEFT"/>-답변<BR ALIGN="LEFT"/>-근거<BR ALIGN="LEFT"/>-근거여부<BR ALIGN="LEFT"/></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">+저장(질의응답)<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
+  }
+  subgraph cluster_3 { label="외부 시스템  «boundary»"; style="rounded,dashed"; color="#888888"; fontsize=14; 
+    객체탐지모델 [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5" BGCOLOR="white"><TR><TD BGCOLOR="#E8F1F0"><FONT POINT-SIZE="10">&laquo;boundary&raquo;</FONT><BR/><B>객체탐지모델</B></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">(사전학습)<BR ALIGN="LEFT"/></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">+유물위치탐지(프레임) : 위치목록<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
+    LLM서비스 [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5" BGCOLOR="white"><TR><TD BGCOLOR="#E8F1F0"><FONT POINT-SIZE="10">&laquo;boundary&raquo;</FONT><BR/><B>LLM서비스</B></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT"> </TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">+해설생성(근거문단, 묘사조건) : 해설<BR ALIGN="LEFT"/>+답변생성(근거문단, 질문) : 답변<BR ALIGN="LEFT"/>+일지요약(관람기록) : 일지<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
+    TTS서비스 [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5" BGCOLOR="white"><TR><TD BGCOLOR="#E8F1F0"><FONT POINT-SIZE="10">&laquo;boundary&raquo;</FONT><BR/><B>TTS서비스</B></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT"> </TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">+음성변환(문장, 속도) : 음성<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
+    공공유물데이터API [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5" BGCOLOR="white"><TR><TD BGCOLOR="#E8F1F0"><FONT POINT-SIZE="10">&laquo;boundary&raquo;</FONT><BR/><B>공공유물데이터API</B></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">(e뮤지엄 · 국가유산청 · 국중박)<BR ALIGN="LEFT"/></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">+유물정보조회(유물ID) : 유물정보<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
+  }
+  { rank=same; 온보딩화면; 촬영화면; 해설화면; 질문화면; 관람일지화면; 해설검수화면; 객체탐지모델; LLM서비스; TTS서비스; 공공유물데이터API; }
+  { rank=same; 프로필관리; 촬영가이드관리; 유물인식관리; 해설관리; 질의응답관리; 관람기록관리; 해설검수관리; 유물등록관리; }
+  { rank=same; 사용자프로필정보; 피드백정보; 유물정보; 유물이미지정보; 전시실정보; 해설정보; 관람기록정보; 질의응답정보; }
+  온보딩화면 -> 프로필관리 [style=invis];
+  프로필관리 -> 사용자프로필정보 [style=invis];
+  온보딩화면 -> 프로필관리 [style=dashed, arrowhead=vee];
+  촬영화면 -> 촬영가이드관리 [style=dashed, arrowhead=vee];
+  촬영화면 -> 유물인식관리 [style=dashed, arrowhead=vee];
+  촬영화면 -> 해설관리 [style=dashed, arrowhead=vee];
+  해설화면 -> 프로필관리 [style=dashed, arrowhead=vee, label="피드백"];
+  질문화면 -> 질의응답관리 [style=dashed, arrowhead=vee];
+  관람일지화면 -> 관람기록관리 [style=dashed, arrowhead=vee];
+  해설검수화면 -> 해설검수관리 [style=dashed, arrowhead=vee];
+  프로필관리 -> 사용자프로필정보 [style=dashed, arrowhead=vee];
+  프로필관리 -> 피드백정보 [style=dashed, arrowhead=vee];
+  촬영가이드관리 -> 객체탐지모델 [style=dashed, arrowhead=vee];
+  유물인식관리 -> 유물정보 [style=dashed, arrowhead=vee];
+  해설관리 -> 프로필관리 [style=dashed, arrowhead=vee, label="묘사조건", constraint=false];
+  해설관리 -> 해설정보 [style=dashed, arrowhead=vee];
+  해설관리 -> 유물정보 [style=dashed, arrowhead=vee, label="근거"];
+  해설관리 -> LLM서비스 [style=dashed, arrowhead=vee];
+  해설관리 -> TTS서비스 [style=dashed, arrowhead=vee];
+  해설관리 -> 관람기록관리 [style=dashed, arrowhead=vee, label="기록", constraint=false];
+  질의응답관리 -> 유물정보 [style=dashed, arrowhead=vee, label="근거"];
+  질의응답관리 -> LLM서비스 [style=dashed, arrowhead=vee];
+  질의응답관리 -> 관람기록관리 [style=dashed, arrowhead=vee, label="기록", constraint=false];
+  관람기록관리 -> 관람기록정보 [style=dashed, arrowhead=vee];
+  관람기록관리 -> 질의응답정보 [style=dashed, arrowhead=vee];
+  관람기록관리 -> LLM서비스 [style=dashed, arrowhead=vee];
+  관람기록관리 -> TTS서비스 [style=dashed, arrowhead=vee];
+  해설검수관리 -> 해설정보 [style=dashed, arrowhead=vee];
+  유물등록관리 -> 유물정보 [style=dashed, arrowhead=vee];
+  유물등록관리 -> 유물이미지정보 [style=dashed, arrowhead=vee];
+  유물등록관리 -> 전시실정보 [style=dashed, arrowhead=vee];
+  유물등록관리 -> 공공유물데이터API [style=dashed, arrowhead=vee];
+  사용자프로필정보 -> 피드백정보 [dir=back, arrowtail=diamond, arrowhead=none, label="누적", taillabel="1", headlabel="0..*"];
+  유물정보 -> 유물이미지정보 [dir=back, arrowtail=diamond, arrowhead=none, taillabel="1", headlabel="1..*"];
+  유물정보 -> 해설정보 [dir=back, arrowtail=diamond, arrowhead=none, label="프로필 × 길이", taillabel="1", headlabel="0..*"];
+  전시실정보 -> 유물정보 [dir=back, arrowtail=odiamond, arrowhead=none, label="전시", taillabel="1", headlabel="0..*"];
+  관람기록정보 -> 질의응답정보 [dir=back, arrowtail=diamond, arrowhead=none, taillabel="1", headlabel="0..*"];
+  관람기록정보 -> 유물정보 [arrowhead=none, label="본 유물", taillabel="0..*", headlabel="1..*"];
+}
